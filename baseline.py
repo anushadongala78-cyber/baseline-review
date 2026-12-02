@@ -15,8 +15,8 @@ def compare(policy, config):
     findings = []
     for path, expected in sorted(policy.items()):
         keys = path.split('.')
-        if not all(keys):
-            raise ValueError('policy paths cannot contain empty segments')
+        if any(not key or key != key.strip() for key in keys):
+            raise ValueError('policy paths cannot contain empty segments or surrounding whitespace')
         actual = config
         for key in keys:
             actual = actual.get(key, MISSING) if isinstance(actual, dict) else MISSING
