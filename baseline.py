@@ -27,13 +27,22 @@ def compare(policy, config):
     return findings
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON setting")
+        result[key] = value
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('policy', type=Path)
     parser.add_argument('config', type=Path)
     args = parser.parse_args()
     try:
-        policy, config = (json.loads(path.read_text(encoding='utf-8-sig')) for path in (args.policy, args.config))
+        policy, config = (json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_object) for path in (args.policy, args.config))
         findings = compare(policy, config)
     except (ValueError, OSError) as error:
         print(f'baseline-review: {error}', file=sys.stderr)
