@@ -1,0 +1,8 @@
+{
+  "findings": [
+    {
+      "path": "audit.enabled",
+      "status": "mismatch"
+    }
+  ]
+}
