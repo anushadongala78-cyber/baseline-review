@@ -27,13 +27,17 @@ def compare(policy, config):
     return findings
 
 
+def reject_constant(value):
+    raise ValueError("non-finite JSON number: " + value)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('policy', type=Path)
     parser.add_argument('config', type=Path)
     args = parser.parse_args()
     try:
-        policy, config = (json.loads(path.read_text(encoding='utf-8-sig')) for path in (args.policy, args.config))
+        policy, config = (json.loads(path.read_text(encoding='utf-8-sig'), parse_constant=reject_constant) for path in (args.policy, args.config))
         findings = compare(policy, config)
     except (ValueError, OSError) as error:
         print(f'baseline-review: {error}', file=sys.stderr)
