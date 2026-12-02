@@ -13,6 +13,8 @@ def compare(policy, config):
     if not isinstance(policy, dict) or not isinstance(config, dict) or not policy:
         raise ValueError('expected a nonempty policy object and a configuration object')
     findings = []
+    if any(not isinstance(path, str) for path in policy):
+        raise ValueError("policy paths must be strings")
     for path, expected in sorted(policy.items()):
         keys = path.split('.')
         if not all(keys):
